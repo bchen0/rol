@@ -12,18 +12,22 @@ import functools
 import inspect
 import sys
 
-# All wrapped classes; arguments of these types are kept alive by track().
+# Native classes include instances returned by C++ as well as Python subclasses.
 trackedTypes = set()
 
 
-def track(self, *args, **kwargs):
-    """Keep references on self to the PyROL objects among the arguments,
+def tracked_arguments(*args, **kwargs):
+    """Yield the PyROL objects among the arguments,
     including those in lists and tuples (which C++ receives as std::vector)."""
     for arg in (*args, *kwargs.values()):
         for item in arg if isinstance(arg, (list, tuple)) else (arg,):
             # isinstance(item, tuple(trackedTypes)), without testing every class.
             if not trackedTypes.isdisjoint(type(item).__mro__):
-                self._tracked_constructor_args.append(item)
+                yield item
+
+
+def track(self, *args, **kwargs):
+    self._tracked_constructor_args.extend(tracked_arguments(*args, **kwargs))
 
 
 def tracking_method(cls_method):
@@ -118,8 +122,8 @@ def withTrackingConstructor(cls_name, cls):
 ROL_members = {}
 for cls_name, cls_obj in inspect.getmembers(sys.modules['pyrol.pyrol.ROL']):
     if inspect.isclass(cls_obj):
-        cls_obj = withTrackingConstructor(cls_name, cls_obj)
         trackedTypes.add(cls_obj)
+        cls_obj = withTrackingConstructor(cls_name, cls_obj)
         setattr(sys.modules['pyrol.pyrol.ROL'], cls_name, cls_obj)
     ROL_members[cls_name] = (cls_obj, inspect.isclass(cls_obj))
 

@@ -10,6 +10,7 @@ import importlib
 from . getTypeName import getTypeName, getDefaultScalarType, ROL_classes, ROL_members
 from pyrol.pyrol.Teuchos import ParameterList
 from ._version import __version__
+from . import oed
 
 
 def version():
