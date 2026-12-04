@@ -180,9 +180,6 @@ void TrustRegionAlgorithm<Real>::computeGradient(const Vector<Real> &x,
                                                  std::ostream &outStream) const {
   if ( useInexact_[1] ) {
     Real gtol0 = scale0_*del;
-    if (accept) gtol  = gtol0 + static_cast<Real>(1);
-    else        gtol0 = scale0_*std::min(gnorm,del);
-    while ( gtol > gtol0 ) {
     if (!accept) gtol0 = scale0_*std::min(gnorm,del);
     bool first = accept;
     while ( first || gtol > gtol0 ) {
