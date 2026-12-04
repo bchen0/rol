@@ -153,7 +153,8 @@ Real TrustRegionAlgorithm<Real>::computeValue(Real inTol,
     if (!(iter%updateIter_) && (iter!=0)) force_ *= forceFactor_;
     const Real one(1);
     Real eta = static_cast<Real>(0.999)*std::min(eta1_,one-eta2_);
-    outTol   = scale_*std::pow(eta*std::min(pRed,force_),one/omega_);
+    if (pRed > static_cast<Real>(0))
+      outTol = scale_*std::pow(eta*std::min(pRed,force_),one/omega_);
     if (inTol > outTol) {
       fold = sobj.value(xold,outTol); state_->nsval++;
     }
@@ -182,6 +183,10 @@ void TrustRegionAlgorithm<Real>::computeGradient(const Vector<Real> &x,
     if (accept) gtol  = gtol0 + static_cast<Real>(1);
     else        gtol0 = scale0_*std::min(gnorm,del);
     while ( gtol > gtol0 ) {
+    if (!accept) gtol0 = scale0_*std::min(gnorm,del);
+    bool first = accept;
+    while ( first || gtol > gtol0 ) {
+      first = false;
       gtol = gtol0;
       sobj.gradient(g,x,gtol); state_->ngrad++;
       dg.set(g.dual());
@@ -257,6 +262,7 @@ void TrustRegionAlgorithm<Real>::run(Vector<Real>          &x,
              *model_,nobj,*pwa1,*pwa2,*pwa3,*pwa4,*pwa5,*pwa6,*pwa7,*dwa1,
              outStream);
         pRed = state_->value - (smodel+ntrial);
+        ROL_TEST_FOR_EXCEPTION(!std::isfinite(pRed) || pRed < Real(0), std::runtime_error,"Trust-region subproblem returned a negative or nonfinite predicted reduction.");
         break;
       case TRUSTREGION_P_SPG2:
         dspg2(x,smodel, ntrial, pRed, *gmod, *state_->iterateVec,
@@ -268,6 +274,7 @@ void TrustRegionAlgorithm<Real>::run(Vector<Real>          &x,
              *model_,nobj,*pwa1,*pwa2,*pwa3,*pwa4,*pwa5,*pwa6,*dwa1,
              outStream);
         pRed = state_->value - (smodel+ntrial);
+        ROL_TEST_FOR_EXCEPTION(!std::isfinite(pRed) || pRed < Real(0), std::runtime_error,"Trust-region subproblem returned a negative or nonfinite predicted reduction.");
         break;
     }
 
