@@ -282,10 +282,6 @@ void TrustRegionAlgorithm<Real>::run(Vector<Real>          &x,
 
     // Compute trial objective value
     strial = computeValue(inTol,outTol,pRed,state_->svalue,state_->iter,x,*state_->iterateVec,sobj);
-    outStream << "Iteration " << (state_->iter + 1)
-              << " centeer value mismatch = "
-              << (state_->value - (state_->svalue + state_->nvalue))
-              << '\n';
     state_->value = state_->svalue + state_->nvalue;
     Ftrial = strial + ntrial;
 
